@@ -36,7 +36,8 @@ public class VehicleService {
     existingVehicle.setCurrentCharge(updatedVehicle.getCurrentCharge());
     existingVehicle.setTargetCharge(updatedVehicle.getTargetCharge());
     existingVehicle.setStatus(updatedVehicle.getStatus());
-
+    existingVehicle.setDepartureTime(updatedVehicle.getDepartureTime());
+    
     return vehicleRepository.save(existingVehicle);
     }
 

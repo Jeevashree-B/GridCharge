@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
-
+import java.time.LocalDateTime;
 @Entity
 @Table(name = "vehicles")
 public class Vehicle {
@@ -29,6 +29,8 @@ public class Vehicle {
     private double targetCharge;
 
     private String status;
+
+    private LocalDateTime departureTime;
 
      public Vehicle() {
     }
@@ -85,5 +87,12 @@ public String getStatus() {
 
 public void setStatus(String status) {
     this.status = status;
+}
+public LocalDateTime getDepartureTime() {
+    return departureTime;
+}
+
+public void setDepartureTime(LocalDateTime departureTime) {
+    this.departureTime = departureTime;
 }
 }

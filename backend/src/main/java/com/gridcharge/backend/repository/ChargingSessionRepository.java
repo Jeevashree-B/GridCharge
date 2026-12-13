@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ChargingSessionRepository
         extends JpaRepository<ChargingSession, Long> {
 
+    boolean existsByChargingStation_IdAndStatusIgnoreCase(
+            Long stationId, String status);
 }

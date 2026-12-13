@@ -2,7 +2,7 @@ package com.gridcharge.backend.service;
 
 import com.gridcharge.backend.entity.Vehicle;
 import com.gridcharge.backend.repository.VehicleRepository;
-
+import com.gridcharge.backend.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,7 +28,8 @@ public class VehicleService {
     public Vehicle updateVehicle(Long id, Vehicle updatedVehicle) {
 
     Vehicle existingVehicle = vehicleRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Vehicle not found"));
+            .orElseThrow(() -> new ResourceNotFoundException(
+        "Vehicle not found with ID: " + id));
 
     existingVehicle.setVehicleNumber(updatedVehicle.getVehicleNumber());
     existingVehicle.setBatteryCapacity(updatedVehicle.getBatteryCapacity());
@@ -43,8 +44,8 @@ public class VehicleService {
     public void deleteVehicle(Long id) {
 
     Vehicle existingVehicle = vehicleRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Vehicle not found"));
-
+            .orElseThrow(() -> new ResourceNotFoundException(
+        "Vehicle not found with ID: " + id));
     vehicleRepository.delete(existingVehicle);
     }
 

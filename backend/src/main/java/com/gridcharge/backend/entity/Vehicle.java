@@ -2,6 +2,10 @@ package com.gridcharge.backend.entity;
 
 import jakarta.persistence.*;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+
 @Entity
 @Table(name = "vehicles")
 public class Vehicle {
@@ -10,12 +14,18 @@ public class Vehicle {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Vehicle number cannot be empty")
     private String vehicleNumber;
 
+    @DecimalMin(value = "0.1", message = "Battery capacity must be greater than zero")
     private double batteryCapacity;
 
+    @DecimalMin(value = "0.0", message = "Current charge cannot be below zero")
+    @DecimalMax(value = "100.0", message = "Current charge cannot exceed 100")
     private double currentCharge;
 
+    @DecimalMin(value = "0.0", message = "Target charge cannot be below zero")
+    @DecimalMax(value = "100.0", message = "Target charge cannot exceed 100")
     private double targetCharge;
 
     private String status;

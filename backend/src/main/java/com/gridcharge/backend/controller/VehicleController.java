@@ -7,6 +7,7 @@ import com.gridcharge.backend.service.VehicleService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/vehicles")
@@ -19,7 +20,7 @@ public class VehicleController {
     }
 
     @PostMapping
-    public Vehicle addVehicle(@RequestBody Vehicle vehicle) {
+    public Vehicle addVehicle(@Valid @RequestBody Vehicle vehicle) {
         return vehicleService.addVehicle(vehicle);
     }
 
@@ -31,7 +32,7 @@ public class VehicleController {
     @PutMapping("/{id}")
     public Vehicle updateVehicle(
             @PathVariable Long id,
-            @RequestBody Vehicle vehicle) {
+            @Valid @RequestBody Vehicle vehicle) {
 
         return vehicleService.updateVehicle(id, vehicle);
     }

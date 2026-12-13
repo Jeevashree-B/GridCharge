@@ -16,10 +16,11 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/**").permitAll()
-                .requestMatchers("/actuator/health").permitAll()
-                .anyRequest().authenticated()
-            )
+    .requestMatchers("/api/**").permitAll()
+    .requestMatchers("/actuator/health").permitAll()
+    .requestMatchers("/error").permitAll()
+    .anyRequest().authenticated()
+)
             .httpBasic(Customizer.withDefaults());
 
         return http.build();

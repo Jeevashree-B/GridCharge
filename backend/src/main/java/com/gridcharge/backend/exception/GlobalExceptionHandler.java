@@ -35,4 +35,14 @@ public ResponseEntity<Map<String, String>> handleResourceNotFound(
 
     return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
 }
+@ExceptionHandler(IllegalArgumentException.class)
+public ResponseEntity<Map<String, String>> handleIllegalArgument(
+        IllegalArgumentException exception) {
+
+    Map<String, String> error = new HashMap<>();
+
+    error.put("error", exception.getMessage());
+
+    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+}
 }

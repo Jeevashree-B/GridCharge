@@ -1,0 +1,50 @@
+package com.gridcharge.backend.controller;
+
+import com.gridcharge.backend.entity.ChargingSession;
+import com.gridcharge.backend.service.ChargingSessionService;
+
+import org.springframework.web.bind.annotation.*;
+import com.gridcharge.backend.dto.ChargingSessionRequest;
+import jakarta.validation.Valid;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/charging-sessions")
+public class ChargingSessionController {
+
+    private final ChargingSessionService sessionService;
+
+    public ChargingSessionController(
+            ChargingSessionService sessionService) {
+
+        this.sessionService = sessionService;
+    }
+
+@PostMapping
+public ChargingSession addSession(
+        @Valid @RequestBody ChargingSessionRequest request) {
+
+    return sessionService.addSession(request);
+}
+
+    @GetMapping
+    public List<ChargingSession> getAllSessions() {
+        return sessionService.getAllSessions();
+    }
+
+    @PutMapping("/{id}")
+    public ChargingSession updateSession(
+            @PathVariable Long id,
+            @Valid @RequestBody ChargingSession session) {
+
+        return sessionService.updateSession(id, session);
+    }
+
+    @DeleteMapping("/{id}")
+    public String deleteSession(@PathVariable Long id) {
+
+        sessionService.deleteSession(id);
+
+        return "Charging session deleted successfully";
+    }
+}

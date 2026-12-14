@@ -1,0 +1,59 @@
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Jeevashree-B/GridCharge.git'
+            }
+        }
+
+        stage('Frontend - Lint and Build') {
+            steps {
+                dir('frontend') {
+                    bat 'npm ci'
+                    bat 'npm run lint'
+                    bat 'npm run build'
+                }
+            }
+        }
+
+        stage('Backend - Test and Package') {
+            steps {
+                dir('backend') {
+                    bat 'mvnw.cmd test'
+                    bat 'mvnw.cmd package -DskipTests'
+                }
+            }
+        }
+
+        stage('Security Scan - Trivy') {
+            steps {
+                bat 'docker run --rm -v "%CD%:/project" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /project/frontend/node_modules --skip-dirs /project/backend/target /project'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t gridcharge-backend:latest ./backend'
+                bat 'docker build -t gridcharge-frontend:latest ./frontend'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'GridCharge CI pipeline completed successfully!'
+        }
+        failure {
+            echo 'GridCharge CI pipeline failed. Check the stage logs.'
+        }
+    }
+}

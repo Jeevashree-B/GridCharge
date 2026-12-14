@@ -1,9 +1,12 @@
+
 package com.gridcharge.backend.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "charging_sessions")
@@ -39,7 +42,15 @@ public class ChargingSession {
             message = "Energy delivered cannot be negative")
     private double energyDelivered;
 
+    private Double currentCharge;
+
     private String status;
+
+    private LocalDateTime startedAt;
+
+    private LocalDateTime completedAt;
+
+    private LocalDateTime lastUpdatedAt;
 
     public ChargingSession() {
     }
@@ -96,11 +107,43 @@ public class ChargingSession {
         this.energyDelivered = energyDelivered;
     }
 
+    public Double getCurrentCharge() {
+        return currentCharge;
+    }
+
+    public void setCurrentCharge(Double currentCharge) {
+        this.currentCharge = currentCharge;
+    }
+
     public String getStatus() {
         return status;
     }
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public LocalDateTime getStartedAt() {
+        return startedAt;
+    }
+
+    public void setStartedAt(LocalDateTime startedAt) {
+        this.startedAt = startedAt;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(LocalDateTime completedAt) {
+        this.completedAt = completedAt;
+    }
+
+    public LocalDateTime getLastUpdatedAt() {
+        return lastUpdatedAt;
+    }
+
+    public void setLastUpdatedAt(LocalDateTime lastUpdatedAt) {
+        this.lastUpdatedAt = lastUpdatedAt;
     }
 }

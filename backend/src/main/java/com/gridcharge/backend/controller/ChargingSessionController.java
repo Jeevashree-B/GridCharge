@@ -1,11 +1,13 @@
 package com.gridcharge.backend.controller;
 
+import com.gridcharge.backend.dto.ChargingSessionProgressResponse;
+import com.gridcharge.backend.dto.ChargingSessionRequest;
 import com.gridcharge.backend.entity.ChargingSession;
 import com.gridcharge.backend.service.ChargingSessionService;
 
-import org.springframework.web.bind.annotation.*;
-import com.gridcharge.backend.dto.ChargingSessionRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -20,16 +22,38 @@ public class ChargingSessionController {
         this.sessionService = sessionService;
     }
 
-@PostMapping
-public ChargingSession addSession(
-        @Valid @RequestBody ChargingSessionRequest request) {
+    @PostMapping
+    public ChargingSession addSession(
+            @Valid @RequestBody ChargingSessionRequest request) {
 
-    return sessionService.addSession(request);
-}
+        return sessionService.addSession(request);
+    }
 
     @GetMapping
     public List<ChargingSession> getAllSessions() {
         return sessionService.getAllSessions();
+    }
+
+    @GetMapping("/active")
+    public List<ChargingSession> getActiveSessions() {
+        return sessionService.getActiveSessions();
+    }
+
+    @GetMapping("/{id}/progress")
+    public ChargingSessionProgressResponse getSessionProgress(
+            @PathVariable Long id) {
+
+        return sessionService.getSessionProgress(id);
+    }
+
+    @PostMapping("/{id}/start")
+    public ChargingSession startSession(@PathVariable Long id) {
+        return sessionService.startSession(id);
+    }
+
+    @PostMapping("/{id}/stop")
+    public ChargingSession stopSession(@PathVariable Long id) {
+        return sessionService.stopSession(id);
     }
 
     @PutMapping("/{id}")

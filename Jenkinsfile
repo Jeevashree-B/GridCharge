@@ -7,6 +7,11 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    environment {
+    DB_URL = 'jdbc:postgresql://localhost:5432/gridcharge'
+    DB_USERNAME = 'gridcharge_user'
+}
+
     stages {
         stage('Checkout') {
             steps {
@@ -26,13 +31,18 @@ pipeline {
         }
 
         stage('Backend - Test and Package') {
-            steps {
-                dir('backend') {
-                    bat 'mvnw.cmd test'
-                    bat 'mvnw.cmd package -DskipTests'
-                }
+    steps {
+        withCredentials([string(
+            credentialsId: 'gridcharge-db-password',
+            variable: 'DB_PASSWORD'
+        )]) {
+            dir('backend') {
+                bat 'mvnw.cmd test'
+                bat 'mvnw.cmd package -DskipTests'
             }
         }
+    }
+}
 
         stage('Security Scan - Trivy') {
             steps {

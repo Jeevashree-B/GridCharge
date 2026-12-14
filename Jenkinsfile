@@ -8,9 +8,9 @@ pipeline {
     }
 
     environment {
-    DB_URL = 'jdbc:postgresql://localhost:5432/gridcharge'
-    DB_USERNAME = 'gridcharge_user'
-}
+        DB_URL = 'jdbc:postgresql://localhost:5432/gridcharge'
+        DB_USERNAME = 'gridcharge_user'
+    }
 
     stages {
         stage('Checkout') {
@@ -31,18 +31,22 @@ pipeline {
         }
 
         stage('Backend - Test and Package') {
-    steps {
-        withCredentials([string(
-            credentialsId: 'gridcharge-db-password',
-            variable: 'DB_PASSWORD'
-        )]) {
-            dir('backend') {
-                bat 'mvnw.cmd test'
-                bat 'mvnw.cmd package -DskipTests'
+            steps {
+                withCredentials([string(
+                    credentialsId: 'gridcharge-db-password',
+                    variable: 'DB_PASSWORD'
+                )]) {
+                    // Temporary database credential diagnostics
+                    bat 'if defined DB_PASSWORD (echo DB_PASSWORD is SET) else (echo DB_PASSWORD is NOT SET)'
+                    bat 'echo DB_URL=%DB_URL%'
+
+                    dir('backend') {
+                        bat 'mvnw.cmd test'
+                        bat 'mvnw.cmd package -DskipTests'
+                    }
+                }
             }
         }
-    }
-}
 
         stage('Security Scan - Trivy') {
             steps {
@@ -62,6 +66,7 @@ pipeline {
         success {
             echo 'GridCharge CI pipeline completed successfully!'
         }
+
         failure {
             echo 'GridCharge CI pipeline failed. Check the stage logs.'
         }

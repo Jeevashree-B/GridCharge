@@ -49,6 +49,14 @@ pipeline {
             }
         }
 
+                stage('Docker Connectivity Test') {
+            steps {
+                bat 'where docker'
+                bat 'docker --version'
+                bat 'docker info'
+            }
+        }
+
         stage('Security Scan - Trivy') {
             steps {
                 bat 'docker run --rm -v "%CD%:/project" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /project/frontend/node_modules --skip-dirs /project/backend/target /project'

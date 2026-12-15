@@ -59,7 +59,9 @@ pipeline {
 
         stage('Security Scan - Trivy') {
             steps {
-                bat 'docker run --rm -v "%CD%:/project" -v "C:\\Windows\\System32\\config\\systemprofile\\.m2\\repository:/root/.m2/repository:ro" aquasec/trivy:latest fs --timeout 15m --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /project/frontend/node_modules --skip-dirs /project/backend/target /project'
+                bat 'if not exist ".m2-cache" mkdir ".m2-cache"'
+                bat 'xcopy /E /I /Y "C:\\Windows\\System32\\config\\systemprofile\\.m2\\repository" ".m2-cache\\repository"'
+                bat 'docker run --rm -v "%CD%:/project" -v "%CD%\\.m2-cache\\repository:/root/.m2/repository:ro" aquasec/trivy:latest fs --timeout 15m --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /project/frontend/node_modules --skip-dirs /project/backend/target --skip-dirs /project/.m2-cache /project'
             }
         }
 

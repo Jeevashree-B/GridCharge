@@ -8,9 +8,10 @@ pipeline {
     }
 
     environment {
-        DB_URL = 'jdbc:postgresql://localhost:5432/gridcharge'
-        DB_USERNAME = 'gridcharge_user'
-    }
+    DB_URL = 'jdbc:postgresql://localhost:5432/gridcharge'
+    DB_USERNAME = 'gridcharge_user'
+    JAVA_TOOL_OPTIONS = '-Duser.timezone=Asia/Kolkata'
+}
 
     stages {
         stage('Checkout') {

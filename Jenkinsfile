@@ -59,7 +59,7 @@ pipeline {
 
         stage('Security Scan - Trivy') {
             steps {
-                bat 'docker run --rm -v "%CD%:/project" aquasec/trivy:latest fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /project/frontend/node_modules --skip-dirs /project/backend/target /project'
+                bat 'docker run --rm -v "%CD%:/project" aquasec/trivy:latest fs --timeout 15m --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --skip-dirs /project/frontend/node_modules --skip-dirs /project/backend/target /project'
             }
         }
 

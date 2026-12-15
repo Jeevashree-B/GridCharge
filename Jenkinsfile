@@ -71,6 +71,18 @@ pipeline {
                 bat 'docker build -t gridcharge-frontend:latest ./frontend'
             }
         }
+
+        stage('Deploy to Docker') {
+            steps {
+                withCredentials([string(
+                    credentialsId: 'gridcharge-db-password',
+                    variable: 'POSTGRES_PASSWORD'
+                )]) {
+                    bat 'docker compose -f docker/docker-compose.yml -f docker/docker-compose.app.yml up -d --no-build'
+                }
+            }
+        }
+
     }
 
     post {

@@ -1,8 +1,7 @@
-﻿services:
+﻿
+services:
   backend:
-    build:
-      context: ../backend
-      dockerfile: Dockerfile
+    image: gridcharge-backend:latest
     container_name: gridcharge-backend
     restart: unless-stopped
     environment:
@@ -15,9 +14,7 @@
       - app-network
 
   frontend:
-    build:
-      context: ../frontend
-      dockerfile: Dockerfile
+    image: gridcharge-frontend:latest
     container_name: gridcharge-frontend
     restart: unless-stopped
     ports:

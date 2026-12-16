@@ -78,7 +78,7 @@ pipeline {
                     credentialsId: 'gridcharge-db-password',
                     variable: 'POSTGRES_PASSWORD'
                 )]) {
-                    bat 'docker compose -f docker/docker-compose.yml -f docker/docker-compose.app.yml up -d --no-build'
+                    bat '"C:\\Users\\JEEVASHREE\\.docker\\cli-plugins\\docker-compose.exe" -f docker/docker-compose.yml -f docker/docker-compose.app.yml up -d --no-build'
                 }
             }
         }

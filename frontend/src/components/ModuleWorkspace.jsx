@@ -491,6 +491,41 @@ function ModuleWorkspace({ pageItem, connectionState, errorMessage, data, onRetr
     }
   }
 
+    const handleCancelScheduledSession = async (sessionId) => {
+    if (busyAction) {
+      return
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel scheduled charging session #${sessionId}?`
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    setBusyAction({ sessionId, type: 'cancel' })
+    setActionError('')
+    setSuccessMessage('')
+
+    try {
+      const client = createApiClient()
+      const response = await client.post(`/api/charging-sessions/${sessionId}/cancel`)
+      const updatedStatus = response?.data?.status || 'CANCELLED'
+
+      setSuccessMessage(`Charging session #${sessionId} cancelled (${updatedStatus}).`)
+
+      if (activeProgressId === sessionId) {
+        await fetchProgressForSession(sessionId)
+      }
+      onRetry()
+    } catch (error) {
+      setActionError(extractBackendError(error))
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
   const handleInspectProgress = async (sessionId) => {
     if (busyAction) {
       return
@@ -988,29 +1023,57 @@ function ModuleWorkspace({ pageItem, connectionState, errorMessage, data, onRetr
     const isAnyBusy = Boolean(busyAction)
 
     if (status === 'SCHEDULED') {
-      const isStarting = isRowBusy && busyAction.type === 'start'
-      return (
-        <button
-          type="button"
-          className="gc-btn gc-btn-cyan"
-          style={compactBtnStyle}
-          onClick={() => handleStartSession(session.id)}
-          disabled={isAnyBusy}
-        >
-          {isStarting ? (
-            <>
-              <Loader2 size={13} className="gc-spin" />
-              <span>Starting...</span>
-            </>
-          ) : (
-            <>
-              <Play size={13} />
-              <span>Start</span>
-            </>
-          )}
-        </button>
-      )
-    }
+  const isStarting = isRowBusy && busyAction.type === 'start'
+  const isCancelling = isRowBusy && busyAction.type === 'cancel'
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+      <button
+        type="button"
+        className="gc-btn gc-btn-cyan"
+        style={compactBtnStyle}
+        onClick={() => handleStartSession(session.id)}
+        disabled={isAnyBusy}
+      >
+        {isStarting ? (
+          <>
+            <Loader2 size={13} className="gc-spin" />
+            <span>Starting...</span>
+          </>
+        ) : (
+          <>
+            <Play size={13} />
+            <span>Start</span>
+          </>
+        )}
+      </button>
+
+      <button
+        type="button"
+        className="gc-btn gc-btn-primary"
+        style={{
+          ...compactBtnStyle,
+          backgroundColor: '#b42318',
+          color: '#ffffff',
+        }}
+        onClick={() => handleCancelScheduledSession(session.id)}
+        disabled={isAnyBusy}
+      >
+        {isCancelling ? (
+          <>
+            <Loader2 size={13} className="gc-spin" />
+            <span>Cancelling...</span>
+          </>
+        ) : (
+          <>
+            <X size={13} />
+            <span>Cancel</span>
+          </>
+        )}
+      </button>
+    </div>
+  )
+}
 
     if (status === 'IN_PROGRESS') {
       const isLoadingThisProgress = isRowBusy && busyAction.type === 'progress'

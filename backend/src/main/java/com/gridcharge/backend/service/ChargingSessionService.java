@@ -143,6 +143,28 @@ public class ChargingSessionService {
         return sessionRepository.save(existingSession);
     }
 
+    // Cancel a SCHEDULED charging session
+    @Transactional
+    public ChargingSession cancelScheduledSession(Long id) {
+
+        ChargingSession session = sessionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Charging session not found with ID: " + id));
+
+        if (!STATUS_SCHEDULED.equalsIgnoreCase(session.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Only a SCHEDULED charging session can be cancelled");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        session.setStatus(STATUS_CANCELLED);
+        session.setCompletedAt(now);
+        session.setLastUpdatedAt(now);
+
+        return sessionRepository.save(session);
+    }
+
     // Delete a charging session
     @Transactional
     public void deleteSession(Long id) {
@@ -225,7 +247,8 @@ public class ChargingSessionService {
         LocalDateTime now = LocalDateTime.now();
         advanceSessionProgress(session, now);
 
-        // If target charge was not already reached during final progress sync, cancel the session
+        // If target charge was not already reached during final progress sync, cancel
+        // the session
         if (STATUS_IN_PROGRESS.equalsIgnoreCase(session.getStatus())) {
             Vehicle vehicle = session.getVehicle();
             ChargingStation station = session.getChargingStation();

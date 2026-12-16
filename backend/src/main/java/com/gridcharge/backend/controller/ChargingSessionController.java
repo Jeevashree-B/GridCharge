@@ -51,6 +51,11 @@ public class ChargingSessionController {
         return sessionService.startSession(id);
     }
 
+    @PostMapping("/{id}/cancel")
+    public ChargingSession cancelScheduledSession(@PathVariable Long id) {
+        return sessionService.cancelScheduledSession(id);
+    }
+
     @PostMapping("/{id}/stop")
     public ChargingSession stopSession(@PathVariable Long id) {
         return sessionService.stopSession(id);

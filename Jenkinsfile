@@ -42,8 +42,7 @@ pipeline {
                     bat 'echo DB_URL=%DB_URL%'
 
                     dir('backend') {
-                        bat 'mvnw.cmd test'
-                        bat 'mvnw.cmd package -DskipTests'
+                        bat 'mvnw.cmd clean verify'
                     }
                 }
             }

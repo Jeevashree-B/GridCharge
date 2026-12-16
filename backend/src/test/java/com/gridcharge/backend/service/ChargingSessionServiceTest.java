@@ -47,8 +47,7 @@ class ChargingSessionServiceTest {
                 sessionRepository,
                 vehicleRepository,
                 stationRepository,
-                gridCapacityRepository
-        );
+                gridCapacityRepository);
         setField(chargingSessionService, "timeMultiplier", 1.0);
     }
 
@@ -98,8 +97,7 @@ class ChargingSessionServiceTest {
 
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class,
-                () -> chargingSessionService.startSession(101L)
-        );
+                () -> chargingSessionService.startSession(101L));
 
         assertEquals("Charging station is not available", ex.getMessage());
         assertEquals("SCHEDULED", session.getStatus());
@@ -114,11 +112,13 @@ class ChargingSessionServiceTest {
         ChargingStation station = createStation(10L, "Bay-A3", 50.0, "CCS2", "AVAILABLE");
         GridCapacity gridCapacity = createGridCapacity(1L, "Main Depot", 100.0);
 
-        ChargingSession sessionToStart = createSession(102L, vehicle, station, 20.0, 20.0, 80.0, 30.0, 0.0, "SCHEDULED");
+        ChargingSession sessionToStart = createSession(102L, vehicle, station, 20.0, 20.0, 80.0, 30.0, 0.0,
+                "SCHEDULED");
 
         Vehicle activeVehicle = createVehicle(2L, "EV-200", 80.0, 40.0, 90.0, "CHARGING");
         ChargingStation activeStation = createStation(20L, "Bay-B1", 100.0, "CCS2", "OCCUPIED");
-        ChargingSession activeSession = createSession(200L, activeVehicle, activeStation, 40.0, 45.0, 90.0, 80.0, 4.0, "IN_PROGRESS");
+        ChargingSession activeSession = createSession(200L, activeVehicle, activeStation, 40.0, 45.0, 90.0, 80.0, 4.0,
+                "IN_PROGRESS");
 
         when(sessionRepository.findWithLockById(102L)).thenReturn(Optional.of(sessionToStart));
         when(sessionRepository.existsByChargingStation_IdAndStatusIgnoreCaseAndIdNot(10L, "IN_PROGRESS", 102L))
@@ -130,8 +130,7 @@ class ChargingSessionServiceTest {
 
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class,
-                () -> chargingSessionService.startSession(102L)
-        );
+                () -> chargingSessionService.startSession(102L));
 
         assertEquals("Active charging power would exceed depot grid capacity", ex.getMessage());
         assertEquals("SCHEDULED", sessionToStart.getStatus());
@@ -263,6 +262,75 @@ class ChargingSessionServiceTest {
         assertTrue(vehicle.getCurrentCharge() <= session.getTargetCharge());
         assertEquals("AVAILABLE", vehicle.getStatus());
         assertEquals("AVAILABLE", station.getStatus());
+    }
+
+    @Test
+    void cancelScheduledSession_whenScheduled_cancelsSession() {
+        Vehicle vehicle = createVehicle(
+                1L, "EV-108", 60.0, 30.0, 80.0, "AVAILABLE");
+        ChargingStation station = createStation(
+                10L, "Bay-A8", 50.0, "CCS2", "AVAILABLE");
+
+        ChargingSession session = createSession(
+                107L, vehicle, station,
+                30.0, 30.0, 80.0, 30.0, 0.0, "SCHEDULED");
+
+        when(sessionRepository.findById(107L))
+                .thenReturn(Optional.of(session));
+        when(sessionRepository.save(any(ChargingSession.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        ChargingSession cancelled = chargingSessionService.cancelScheduledSession(107L);
+
+        assertEquals("CANCELLED", cancelled.getStatus());
+        assertNotNull(cancelled.getCompletedAt());
+        assertNotNull(cancelled.getLastUpdatedAt());
+
+        // Vehicle and station should remain available.
+        assertEquals("AVAILABLE", vehicle.getStatus());
+        assertEquals("AVAILABLE", station.getStatus());
+
+        verify(sessionRepository).save(session);
+        verify(vehicleRepository, never()).save(any());
+        verify(stationRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelScheduledSession_whenInProgress_throwsIllegalArgumentException() {
+        Vehicle vehicle = createVehicle(
+                1L, "EV-109", 60.0, 30.0, 80.0, "CHARGING");
+        ChargingStation station = createStation(
+                10L, "Bay-A9", 50.0, "CCS2", "OCCUPIED");
+
+        ChargingSession session = createSession(
+                108L, vehicle, station,
+                30.0, 30.0, 80.0, 30.0, 0.0, "IN_PROGRESS");
+
+        when(sessionRepository.findById(108L))
+                .thenReturn(Optional.of(session));
+
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> chargingSessionService.cancelScheduledSession(108L));
+
+        assertEquals(
+                "Only a SCHEDULED charging session can be cancelled",
+                ex.getMessage());
+
+        assertEquals("IN_PROGRESS", session.getStatus());
+        verify(sessionRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelScheduledSession_whenSessionNotFound_throwsException() {
+        when(sessionRepository.findById(999L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                RuntimeException.class,
+                () -> chargingSessionService.cancelScheduledSession(999L));
+
+        verify(sessionRepository, never()).save(any());
     }
 
     private Vehicle createVehicle(
